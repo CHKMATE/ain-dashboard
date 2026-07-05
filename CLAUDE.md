@@ -37,10 +37,11 @@
 - GitHub Pages (main 브랜치 루트, 브랜치 배포 방식) 사용. push하면 1~2분 내 자동 반영. URL: https://chkmate.github.io/ain-dashboard/
 - 배포 후 사용자에게 URL 재안내 불필요 (고정 URL)
 
-## 클라이언트 취향 데이터 (localStorage)
+## 클라이언트 취향 데이터 (localStorage + 가족 공유 동기화)
 
 - 좋아요/숨김(싫어요), 벽 폭, 선호 스타일, 방 사진은 localStorage 키 `ainDeskPrefs` 하나에 저장된다. 이 용도에 한해서만 localStorage 사용 허용.
-- 숨김(싫어요)은 기기 로컬 상태다. 모든 기기에서 영구 제외하려면 data.js에서 `s: "탈락"` 처리한다.
+- data.js의 `SYNC.url`에 GET/PUT 가능한 JSON 엔드포인트를 설정하면 roomW/styles/likes/dislikes가 모든 기기에서 공유된다(updatedAt 기준 최신 우선). **방 사진(photo)은 개인정보 보호를 위해 절대 동기화 대상에 넣지 말 것.**
+- `SYNC.url`이 null이면 숨김(싫어요)은 기기 로컬 상태다. 모든 기기에서 영구 제외하려면 data.js에서 `s: "탈락"` 처리한다.
 - 제품 식별자는 `n`(제품명)이다. **제품명을 바꾸면 해당 제품의 좋아요/숨김 상태가 초기화되므로 주의.**
 
 ## 하지 말 것
