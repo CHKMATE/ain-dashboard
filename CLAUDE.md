@@ -34,7 +34,7 @@
 
 ## 배포
 
-- GitHub Pages (main 브랜치 루트) 사용. push하면 1~2분 내 자동 반영
+- GitHub Pages + Actions 워크플로우(`.github/workflows/deploy.yml`) 사용. main에 push하면 1~2분 내 자동 배포
 - 배포 후 사용자에게 URL 재안내 불필요 (고정 URL)
 
 ## 클라이언트 취향 데이터 (localStorage)
