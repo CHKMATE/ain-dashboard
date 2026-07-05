@@ -9,7 +9,7 @@
 // 가족 공유 저장소 (GET/PUT 가능한 JSON 엔드포인트).
 // url이 null이면 좋아요/숨김/방 정보가 각 기기(localStorage)에만 저장된다.
 const SYNC = {
-  url: null
+  url: "https://ain-dashboard-a1e68-default-rtdb.asia-southeast1.firebasedatabase.app/ainDesk.json"
 };
 
 const META = {

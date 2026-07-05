@@ -244,7 +244,9 @@ async function pullSync(){
     if(!r.ok)throw 0;
     const remote=await r.json();
     if((remote.updatedAt||0)>(prefs.updatedAt||0)){
-      SYNC_FIELDS.forEach(k=>{if(k in remote)prefs[k]=remote[k]});
+      /* Firebase는 빈 배열/null 키를 지우므로, 없는 키 = 빈 값으로 해석 */
+      prefs.roomW=("roomW" in remote)?remote.roomW:null;
+      ["styles","likes","dislikes"].forEach(k=>prefs[k]=remote[k]||[]);
       prefs.updatedAt=remote.updatedAt;
       savePrefsLocal();
       syncUiFromPrefs();
