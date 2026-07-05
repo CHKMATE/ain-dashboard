@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>아인이 책상 리서치 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F4EF; --card:#FFFFFF; --ink:#33312C; --sub:#7A766C;
+  --line:#E7E3D8; --blue:#3E6FE1; --blue-soft:#EAF0FD;
+  --yellow:#FFC63D; --pink-soft:#FDEEEA; --green-soft:#E9F4EC; --green:#3F8757;
+  --red:#C4463A; --red-soft:#F9E9E7;
+  --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'IBM Plex Sans KR',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:56px}
+h1,h2,.jua{font-family:'Jua',sans-serif;font-weight:400}
+
+/* ---------- header : 키 재기 눈금자 모티프 ---------- */
+header{background:var(--card);border-bottom:2px solid var(--ink);position:relative;padding:26px 20px 30px}
+.ruler{position:absolute;left:0;right:0;bottom:0;height:12px;display:flex;align-items:flex-end;overflow:hidden}
+.ruler i{flex:1;border-left:2px solid var(--ink);height:6px}
+.ruler i:nth-child(5n+1){height:12px;border-color:var(--blue)}
+.head-inner{max-width:1040px;margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--blue);font-weight:700;margin-bottom:6px}
+h1{font-size:clamp(26px,6vw,38px);line-height:1.2}
+h1 em{font-style:normal;color:var(--blue)}
+.head-sub{color:var(--sub);font-size:14px;margin-top:8px}
+.stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.stat{background:var(--blue-soft);border:1px solid #CBD9F8;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:500}
+.stat b{color:var(--blue)}
+
+/* ---------- room & taste panel ---------- */
+.room{max-width:1040px;margin:14px auto 0;padding:0 16px}
+.room details{background:var(--card);border:1.5px solid var(--ink);border-radius:var(--radius)}
+.room summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:14.5px;list-style:none;display:flex;align-items:center;gap:8px}
+.room summary::-webkit-details-marker{display:none}
+.room summary .hint{font-weight:500;font-size:12px;color:var(--blue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room summary .arrow{margin-left:auto;transition:transform .2s;color:var(--sub)}
+.room details[open] .arrow{transform:rotate(180deg)}
+.room-body{padding:12px 16px 16px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:14px}
+.field-row{display:flex;align-items:center;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.field-row label{font-weight:700;font-size:12px;color:var(--sub);letter-spacing:.05em;flex:0 0 auto}
+.field-row input[type=number]{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;width:90px;background:var(--bg)}
+.field-note{font-size:11.5px;color:var(--sub);width:100%}
+.photo-thumb{position:relative;width:96px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.photo-thumb img{width:100%;display:block}
+.photo-thumb button{position:absolute;top:4px;right:4px;border:0;background:rgba(51,49,44,.75);color:#fff;border-radius:999px;width:20px;height:20px;font-size:11px;cursor:pointer;line-height:1}
+.link-chip{flex:0 0 auto;border:1px solid var(--blue);background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.link-chip:hover{background:var(--blue);color:#fff}
+
+/* ---------- filter bar ---------- */
+.filters{position:sticky;top:0;z-index:20;background:rgba(246,244,239,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 16px}
+.filters-inner{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;background:var(--card);border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;width:fit-content}
+.seg button{border:0;background:transparent;padding:7px 18px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;color:var(--sub)}
+.seg button.on{background:var(--ink);color:#fff}
+.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;align-items:center}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;color:var(--sub);cursor:pointer;white-space:nowrap}
+.chip.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+.row-label{font-size:11.5px;color:var(--sub);flex:0 0 auto;letter-spacing:.06em;font-weight:700}
+select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:var(--card);color:var(--ink)}
+.count{font-size:12.5px;color:var(--sub);margin-left:auto;flex:0 0 auto}
+
+/* ---------- cards ---------- */
+main{max-width:1040px;margin:18px auto 0;padding:0 16px;display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){main{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px){main{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(51,49,44,.09)}
+.card.top{border:2px solid var(--yellow);box-shadow:0 4px 16px rgba(255,198,61,.28)}
+.card.liked{border:2px solid #E4788C;box-shadow:0 4px 16px rgba(228,120,140,.22)}
+.thumb{aspect-ratio:4/3;background:#F1EFE8;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain;background:#fff}
+.thumb .noimg{font-size:44px;opacity:.5}
+.badge{position:absolute;top:10px;left:10px;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px}
+.badge.b1{background:var(--yellow);color:#5d4200}
+.badge.b후보{background:var(--blue-soft);color:var(--blue)}
+.badge.b보류{background:#F3F1EA;color:var(--sub)}
+.badge.b탈락{background:#F3E9E7;color:#A0564A;text-decoration:line-through}
+.acts{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.act{border:1px solid var(--line);background:rgba(255,255,255,.92);width:34px;height:34px;border-radius:999px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--sub);transition:transform .15s}
+.act:active{transform:scale(.88)}
+.act.like.on{background:#FDECEF;border-color:#E4788C;color:#D6455F}
+.act.nope:hover{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.act.restore{width:auto;padding:0 12px;font-size:12.5px;font-weight:700;color:var(--green);border-color:var(--green)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.meta{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;border-radius:6px;padding:2.5px 8px;font-weight:500}
+.tag.brand{background:var(--pink-soft);color:#B25844}
+.tag.type{background:var(--green-soft);color:var(--green)}
+.name{font-size:16px;line-height:1.35;font-weight:700}
+.price{font-family:'Jua';font-size:22px}
+.price small{font-size:13px;color:var(--sub);font-family:'IBM Plex Sans KR';font-weight:400}
+.specs{display:flex;gap:12px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
+.specs b{color:var(--ink)}
+.fit{font-weight:700;border-radius:6px;padding:1px 7px}
+.fit.ok{background:var(--green-soft);color:var(--green)}
+.fit.no{background:var(--red-soft);color:var(--red)}
+.desc{font-size:13px;color:var(--sub);flex:1}
+.link{margin-top:4px;text-align:center;border:1.5px solid var(--ink);border-radius:10px;padding:8px 0;font-size:13.5px;font-weight:700;color:var(--ink);text-decoration:none}
+.link:hover{background:var(--ink);color:#fff}
+.empty{grid-column:1/-1;text-align:center;color:var(--sub);padding:60px 0;font-size:14px}
+
+/* ---------- budget footer ---------- */
+.budget{max-width:1040px;margin:30px auto 0;padding:0 16px}
+.budget h2{font-size:20px;margin-bottom:10px}
+.budget-grid{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:720px){.budget-grid{grid-template-columns:repeat(3,1fr)}}
+.b-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.b-card.reco{border:2px solid var(--blue)}
+.b-card h3{font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.b-card h3 span{font-family:'Jua';font-size:17px;color:var(--blue)}
+.b-card p{font-size:12.5px;color:var(--sub);margin-top:5px}
+footer{text-align:center;color:var(--sub);font-size:11.5px;margin-top:34px;padding:0 16px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="eyebrow">AIN'S ROOM PROJECT</div>
+    <h1>아인이 <em>책상 리서치</em> 대시보드</h1>
+    <p class="head-sub" id="headSub">7살, 키 110cm대에서 시작해 160cm까지 함께 클 책상과 의자 찾기</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="ruler" aria-hidden="true"></div>
+</header>
+
+<section class="room">
+  <details id="roomPanel">
+    <summary>🏠 우리 방 &amp; 취향 설정 <span class="hint" id="roomHint"></span><span class="arrow">▾</span></summary>
+    <div class="room-body">
+      <div class="field-row">
+        <label for="roomW">책상 놓을 벽 폭</label>
+        <input type="number" id="roomW" min="50" max="400" inputmode="numeric" placeholder="예: 150"> cm
+        <span class="field-note">입력하면 각 제품에 "방에 맞음/폭 초과" 표시가 붙고, 필터에서 맞는 것만 골라볼 수 있어요.</span>
+      </div>
+      <div>
+        <div class="field-row"><label>선호 스타일 (복수 선택)</label></div>
+        <div class="row" id="styleRow" style="margin-top:6px"></div>
+      </div>
+      <div class="field-row">
+        <label>방 사진</label>
+        <input type="file" id="photoIn" accept="image/*" hidden>
+        <button id="photoBtn" class="chip">📷 사진 올리기</button>
+        <div id="photoWrap"></div>
+        <span class="field-note">방 사진을 올려두면 제품을 볼 때 참고할 수 있어요 (이 기기에만 저장됨).</span>
+      </div>
+      <div>
+        <div class="field-row"><label>관련 자료 찾아보기</label></div>
+        <div class="row" id="linkRow" style="margin-top:6px"></div>
+        <span class="field-note">선택한 스타일 키워드로 검색 링크가 만들어져요.</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<div class="filters">
+  <div class="filters-inner">
+    <div class="row">
+      <div class="seg" role="tablist" aria-label="카테고리">
+        <button class="on" data-cat="전체">전체</button>
+        <button data-cat="책상">책상</button>
+        <button data-cat="의자">의자</button>
+      </div>
+      <select id="sort" aria-label="정렬 기준">
+        <option value="priceAsc">가격 낮은순</option>
+        <option value="priceDesc">가격 높은순</option>
+        <option value="rating">평점 높은순</option>
+        <option value="width">폭 좁은순</option>
+      </select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="row" id="typeRow"><span class="row-label">유형</span></div>
+    <div class="row" id="brandRow"><span class="row-label">브랜드</span></div>
+    <div class="row">
+      <span class="row-label">예산</span>
+      <button class="chip on" data-max="0">전체</button>
+      <button class="chip" data-max="200000">20만원 이하</button>
+      <button class="chip" data-max="500000">50만원 이하</button>
+      <button class="chip" data-max="800000">80만원 이하</button>
+    </div>
+    <div class="row">
+      <span class="row-label">보기</span>
+      <button class="chip" id="fitChip">🏠 방에 맞는 폭만</button>
+      <button class="chip" id="hiddenChip">🙈 숨긴 제품 0</button>
+    </div>
+  </div>
+</div>
+
+<main id="grid"></main>
+
+<section class="budget">
+  <h2>💰 예산 시나리오</h2>
+  <div class="budget-grid" id="budgetGrid"></div>
+</section>
+
+<footer id="foot"></footer>
+
+<script src="data.js"></script>
+<script>
+const state={cat:"전체",type:"전체",brand:"전체",max:0,sort:"priceAsc",fitOnly:false,showHidden:false};
+const won=v=>v==null?"매장 확인":v.toLocaleString("ko-KR")+"원";
+
+/* ---------- 사용자 취향 (이 기기에만 저장) ---------- */
+const PKEY="ainDeskPrefs";
+let prefs={roomW:null,styles:[],likes:[],dislikes:[],photo:null};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem(PKEY))||{})}catch(e){}
+function savePrefs(){try{localStorage.setItem(PKEY,JSON.stringify(prefs))}catch(e){}}
+
+const STYLES=["내추럴 우드","화이트 미니멀","파스텔","모던 그레이","알록달록 키즈"];
+
+/* ruler ticks */
+const ruler=document.querySelector(".ruler");
+for(let i=0;i<60;i++)ruler.appendChild(document.createElement("i"));
+
+/* header meta */
+document.getElementById("headSub").textContent+=" · "+META.lastUpdated+" 업데이트";
+document.getElementById("foot").textContent=META.note+" · 아인이 방 프로젝트 🎀";
+
+/* budget scenarios */
+document.getElementById("budgetGrid").innerHTML=BUDGET_SCENARIOS.map(b=>
+  `<div class="b-card${b.reco?" reco":""}"><h3>${b.name} <span>${b.range}</span></h3><p>${b.desc}</p></div>`).join("");
+
+/* ---------- 방 & 취향 패널 ---------- */
+const roomWIn=document.getElementById("roomW");
+if(prefs.roomW)roomWIn.value=prefs.roomW;
+roomWIn.onchange=()=>{
+  const v=parseInt(roomWIn.value,10);
+  prefs.roomW=(v>=50&&v<=400)?v:null;
+  if(!prefs.roomW)roomWIn.value="";
+  savePrefs();renderRoomExtras();render();
+};
+
+const styleRow=document.getElementById("styleRow");
+STYLES.forEach(s=>{
+  const b=document.createElement("button");
+  b.className="chip"+(prefs.styles.includes(s)?" on":"");
+  b.textContent=s;
+  b.onclick=()=>{
+    prefs.styles=prefs.styles.includes(s)?prefs.styles.filter(x=>x!==s):[...prefs.styles,s];
+    b.classList.toggle("on");
+    savePrefs();renderRoomExtras();
+  };
+  styleRow.appendChild(b);
+});
+
+const photoIn=document.getElementById("photoIn");
+document.getElementById("photoBtn").onclick=()=>photoIn.click();
+photoIn.onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();
+  img.onload=()=>{
+    const sc=Math.min(1,640/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    prefs.photo=c.toDataURL("image/jpeg",.72);
+    try{localStorage.setItem(PKEY,JSON.stringify(prefs))}
+    catch(err){prefs.photo=null;alert("사진 용량이 커서 저장하지 못했어요. 다른 사진으로 시도해 주세요.")}
+    URL.revokeObjectURL(img.src);
+    photoIn.value="";
+    renderRoomExtras();
+  };
+  img.src=URL.createObjectURL(f);
+};
+
+function renderRoomExtras(){
+  /* 사진 미리보기 */
+  const wrap=document.getElementById("photoWrap");
+  wrap.innerHTML="";
+  if(prefs.photo){
+    const t=document.createElement("div");
+    t.className="photo-thumb";
+    t.innerHTML=`<img src="${prefs.photo}" alt="우리 방 사진">`;
+    const x=document.createElement("button");
+    x.textContent="✕";x.setAttribute("aria-label","사진 삭제");
+    x.onclick=()=>{prefs.photo=null;savePrefs();renderRoomExtras();};
+    t.appendChild(x);
+    wrap.appendChild(t);
+  }
+  /* 자료 검색 링크 */
+  const style=prefs.styles.join(" ");
+  const shopQ=encodeURIComponent(`초등학생 책상 ${style}`.trim());
+  const decoQ=encodeURIComponent(`아이방 책상 인테리어 ${style}`.trim());
+  document.getElementById("linkRow").innerHTML=[
+    ["🏡 오늘의집",`https://ohou.se/search?query=${decoQ}`],
+    ["📌 핀터레스트",`https://www.pinterest.com/search/pins/?q=${decoQ}`],
+    ["🛒 네이버 쇼핑",`https://search.shopping.naver.com/search/all?query=${shopQ}`],
+    ["🖼 구글 이미지",`https://www.google.com/search?tbm=isch&q=${decoQ}`]
+  ].map(([t,u])=>`<a class="link-chip" href="${u}" target="_blank" rel="noopener">${t}</a>`).join("");
+  /* 요약 힌트 */
+  const h=[];
+  if(prefs.roomW)h.push(`벽 ${prefs.roomW}cm`);
+  if(prefs.styles.length)h.push(prefs.styles.join("·"));
+  document.getElementById("roomHint").textContent=h.join(" / ");
+}
+
+/* build chip rows */
+function buildChips(rowId,key,values){
+  const row=document.getElementById(rowId);
+  ["전체",...values].forEach((v,i)=>{
+    const b=document.createElement("button");
+    b.className="chip"+(i===0?" on":"");b.textContent=v;
+    b.onclick=()=>{state[key]=v;row.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));render();};
+    row.appendChild(b);
+  });
+}
+buildChips("typeRow","type",[...new Set(PRODUCTS.map(d=>d.type))]);
+buildChips("brandRow","brand",[...new Set(PRODUCTS.map(d=>d.brand))]);
+
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
+  state.cat=b.dataset.cat;
+  document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));render();
+});
+document.querySelectorAll("[data-max]").forEach(b=>b.onclick=()=>{
+  state.max=+b.dataset.max;
+  document.querySelectorAll("[data-max]").forEach(x=>x.classList.toggle("on",x===b));render();
+});
+document.getElementById("sort").onchange=e=>{state.sort=e.target.value;render();};
+
+const fitChip=document.getElementById("fitChip");
+fitChip.onclick=()=>{
+  if(!prefs.roomW){
+    document.getElementById("roomPanel").open=true;
+    roomWIn.focus();
+    return;
+  }
+  state.fitOnly=!state.fitOnly;
+  fitChip.classList.toggle("on",state.fitOnly);
+  render();
+};
+const hiddenChip=document.getElementById("hiddenChip");
+hiddenChip.onclick=()=>{
+  state.showHidden=!state.showHidden;
+  hiddenChip.classList.toggle("on",state.showHidden);
+  render();
+};
+
+function toggleLike(d){
+  prefs.likes=prefs.likes.includes(d.n)?prefs.likes.filter(x=>x!==d.n):[...prefs.likes,d.n];
+  savePrefs();render();
+}
+function hideProduct(d){
+  if(!prefs.dislikes.includes(d.n))prefs.dislikes.push(d.n);
+  prefs.likes=prefs.likes.filter(x=>x!==d.n);
+  savePrefs();render();
+}
+function restoreProduct(d){
+  prefs.dislikes=prefs.dislikes.filter(x=>x!==d.n);
+  savePrefs();render();
+}
+
+function render(){
+  const hiddenCount=PRODUCTS.filter(d=>prefs.dislikes.includes(d.n)).length;
+  hiddenChip.textContent=`🙈 숨긴 제품 ${hiddenCount}`;
+
+  let list;
+  if(state.showHidden){
+    list=PRODUCTS.filter(d=>prefs.dislikes.includes(d.n));
+  }else{
+    list=PRODUCTS.filter(d=>
+      !prefs.dislikes.includes(d.n)&&
+      (state.cat==="전체"||d.cat===state.cat)&&
+      (state.type==="전체"||d.type===state.type)&&
+      (state.brand==="전체"||d.brand===state.brand)&&
+      (state.max===0||(d.p!=null&&d.p<=state.max))
+    );
+    if(state.fitOnly&&prefs.roomW)list=list.filter(d=>d.w==null||d.w<=prefs.roomW);
+  }
+  const S={
+    priceAsc:(a,b)=>(a.p??9e9)-(b.p??9e9),
+    priceDesc:(a,b)=>(b.p??0)-(a.p??0),
+    rating:(a,b)=>(b.r??0)-(a.r??0),
+    width:(a,b)=>(a.w??9e9)-(b.w??9e9)
+  };
+  /* 좋아요한 제품 먼저, 그 안에서 선택한 정렬 */
+  list.sort((a,b)=>{
+    const la=prefs.likes.includes(a.n)?0:1,lb=prefs.likes.includes(b.n)?0:1;
+    return la-lb||S[state.sort](a,b);
+  });
+  document.getElementById("count").textContent=state.showHidden
+    ?`숨긴 제품 ${list.length}개`
+    :list.length+"개 표시";
+
+  const g=document.getElementById("grid");
+  g.innerHTML=list.length?"":`<div class="empty">${state.showHidden?"숨긴 제품이 없어요.":"조건에 맞는 제품이 없어요. 필터를 넓혀보세요!"}</div>`;
+  list.forEach(d=>{
+    const liked=prefs.likes.includes(d.n);
+    const fitTag=(prefs.roomW&&d.w)
+      ?(d.w<=prefs.roomW?`<span class="fit ok">✓ 방에 맞음</span>`:`<span class="fit no">⚠ 폭 초과</span>`)
+      :"";
+    const c=document.createElement("article");
+    c.className="card"+(d.s==="1순위"?" top":"")+(liked&&!state.showHidden?" liked":"");
+    c.innerHTML=`
+      <div class="thumb">
+        ${d.img?`<img src="${d.img}" alt="${d.n}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',textContent:'${d.cat==="의자"?"🪑":"📚"}'}))">`:`<div class="noimg">${d.cat==="의자"?"🪑":"📚"}</div>`}
+        <span class="badge b${d.s==="1순위"?"1":d.s}">${d.s==="1순위"?"⭐ 1순위":d.s}</span>
+        <div class="acts">
+          ${state.showHidden
+            ?`<button class="act restore">↩ 다시 보기</button>`
+            :`<button class="act like${liked?" on":""}" aria-label="좋아요" aria-pressed="${liked}">${liked?"♥":"♡"}</button>
+               <button class="act nope" aria-label="구매 대상에서 숨기기">✕</button>`}
+        </div>
+      </div>
+      <div class="body">
+        <div class="meta"><span class="tag brand">${d.brand}</span><span class="tag type">${d.type}</span></div>
+        <div class="name">${d.n}</div>
+        <div class="price">${won(d.p)}</div>
+        <div class="specs">
+          ${d.w?`<span>폭 <b>${d.w}cm</b></span>`:""}
+          ${d.r?`<span>평점 <b>★${d.r}</b></span>`:""}
+          ${d.rv?`<span>리뷰 <b>${d.rv>=10000?(d.rv/10000)+"만":d.rv.toLocaleString()}</b></span>`:""}
+          ${fitTag}
+        </div>
+        <p class="desc">${d.d}</p>
+        <a class="link" href="${d.u}" target="_blank" rel="noopener">제품 보러가기</a>
+      </div>`;
+    if(state.showHidden){
+      c.querySelector(".restore").onclick=()=>restoreProduct(d);
+    }else{
+      c.querySelector(".like").onclick=()=>toggleLike(d);
+      c.querySelector(".nope").onclick=()=>hideProduct(d);
+    }
+    g.appendChild(c);
+  });
+
+  const desks=PRODUCTS.filter(d=>d.cat==="책상"),chairs=PRODUCTS.filter(d=>d.cat==="의자");
+  document.getElementById("stats").innerHTML=
+    `<span class="stat">책상 후보 <b>${desks.length}</b></span>
+     <span class="stat">의자 후보 <b>${chairs.length}</b></span>
+     <span class="stat">책상 가격대 <b>${won(Math.min(...desks.map(d=>d.p)))} ~ ${won(Math.max(...desks.map(d=>d.p)))}</b></span>
+     ${prefs.likes.length?`<span class="stat">❤️ 찜 <b>${prefs.likes.length}</b></span>`:""}
+     ${hiddenCount?`<span class="stat">🙈 숨김 <b>${hiddenCount}</b></span>`:""}`;
+}
+renderRoomExtras();
+render();
+</script>
+</body>
+</html>
